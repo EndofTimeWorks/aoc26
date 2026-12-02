@@ -1,7 +1,9 @@
+/target/
 __pycache__/
 *.pyc
 .venv/
 .env
 
 # puzzle inputs shouldn't be published (AoC asks for this)
-src/data/
+/data/
+/python/src/data
