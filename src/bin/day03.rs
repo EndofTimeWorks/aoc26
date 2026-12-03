@@ -9,9 +9,9 @@ fn problem1(input: &str) -> i64 {
 
     // Step 1: take every tree as the top left corner and try each side length.
     // Squares are axis aligned, tilted ones don't match the examples
-    for &(r, c) in &trees {
+    for &Pos(r, c) in &trees {
         for s in 1..size - r.max(c) {
-            if trees.contains(&(r, c + s)) && trees.contains(&(r + s, c)) && trees.contains(&(r + s, c + s)) {
+            if trees.contains(&Pos(r, c + s)) && trees.contains(&Pos(r + s, c)) && trees.contains(&Pos(r + s, c + s)) {
                 output += 1;
             }
         }
@@ -32,8 +32,9 @@ fn problem2(input: &str) -> i64 {
             if a == b {
                 continue;
             }
-            let side = (-(b.1 - a.1), b.0 - a.0);
-            if trees.contains(&padd(a, side)) && trees.contains(&padd(b, side)) {
+            let d = b - a;
+            let side = Pos(-d.1, d.0);
+            if trees.contains(&(a + side)) && trees.contains(&(b + side)) {
                 output += 1;
             }
         }

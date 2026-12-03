@@ -2,8 +2,39 @@
 use std::collections::{BinaryHeap, HashMap, HashSet, VecDeque};
 use std::cmp::Reverse;
 use std::hash::Hash;
+use std::ops::{Add, Mul, Neg, Sub};
 
-pub type Pos = (i64, i64);
+/// (row, col). supports + - and * by a number, so pos + dir just works
+#[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Debug)]
+pub struct Pos(pub i64, pub i64);
+
+impl Add for Pos {
+    type Output = Pos;
+    fn add(self, o: Pos) -> Pos {
+        Pos(self.0 + o.0, self.1 + o.1)
+    }
+}
+
+impl Sub for Pos {
+    type Output = Pos;
+    fn sub(self, o: Pos) -> Pos {
+        Pos(self.0 - o.0, self.1 - o.1)
+    }
+}
+
+impl Neg for Pos {
+    type Output = Pos;
+    fn neg(self) -> Pos {
+        Pos(-self.0, -self.1)
+    }
+}
+
+impl Mul<i64> for Pos {
+    type Output = Pos;
+    fn mul(self, k: i64) -> Pos {
+        Pos(self.0 * k, self.1 * k)
+    }
+}
 
 /// raw text of data/input_NN.txt, trailing newline kept off
 pub fn input(day: u32) -> String {
@@ -43,7 +74,7 @@ pub fn grid(s: &str) -> HashMap<Pos, char> {
     let mut g = HashMap::new();
     for (r, line) in s.lines().enumerate() {
         for (c, ch) in line.chars().enumerate() {
-            g.insert((r as i64, c as i64), ch);
+            g.insert(Pos(r as i64, c as i64), ch);
         }
     }
     g
@@ -55,12 +86,8 @@ pub fn find_all(g: &HashMap<Pos, char>, ch: char) -> Vec<Pos> {
     v
 }
 
-pub const CARDINAL: [Pos; 4] = [(-1, 0), (0, 1), (1, 0), (0, -1)]; // up right down left
-pub const DIAGONAL: [Pos; 8] = [(-1, 0), (-1, 1), (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1)];
-
-pub fn padd(a: Pos, b: Pos) -> Pos {
-    (a.0 + b.0, a.1 + b.1)
-}
+pub const CARDINAL: [Pos; 4] = [Pos(-1, 0), Pos(0, 1), Pos(1, 0), Pos(0, -1)]; // up right down left // up right down left
+pub const DIAGONAL: [Pos; 8] = [Pos(-1, 0), Pos(-1, 1), Pos(0, 1), Pos(1, 1), Pos(1, 0), Pos(1, -1), Pos(0, -1), Pos(-1, -1)];
 
 pub fn manhattan(a: Pos, b: Pos) -> i64 {
     (a.0 - b.0).abs() + (a.1 - b.1).abs()
@@ -68,15 +95,15 @@ pub fn manhattan(a: Pos, b: Pos) -> i64 {
 
 pub fn neighbors(p: Pos, diag: bool) -> impl Iterator<Item = Pos> {
     let dirs: &'static [Pos] = if diag { &DIAGONAL } else { &CARDINAL };
-    dirs.iter().map(move |&d| padd(p, d))
+    dirs.iter().map(move |&d| p + d)
 }
 
 pub fn turn_right(d: Pos) -> Pos {
-    (d.1, -d.0)
+    Pos(d.1, -d.0)
 }
 
 pub fn turn_left(d: Pos) -> Pos {
-    (-d.1, d.0)
+    Pos(-d.1, d.0)
 }
 
 /// bfs distance from start to every reachable node. next gives the neighbors
