@@ -86,7 +86,7 @@ pub fn find_all(g: &HashMap<Pos, char>, ch: char) -> Vec<Pos> {
     v
 }
 
-pub const CARDINAL: [Pos; 4] = [Pos(-1, 0), Pos(0, 1), Pos(1, 0), Pos(0, -1)]; // up right down left // up right down left
+pub const CARDINAL: [Pos; 4] = [Pos(-1, 0), Pos(0, 1), Pos(1, 0), Pos(0, -1)]; // up right down left
 pub const DIAGONAL: [Pos; 8] = [Pos(-1, 0), Pos(-1, 1), Pos(0, 1), Pos(1, 1), Pos(1, 0), Pos(1, -1), Pos(0, -1), Pos(-1, -1)];
 
 pub fn manhattan(a: Pos, b: Pos) -> i64 {
